@@ -12,6 +12,10 @@ Additionally contains two sample outputs in the `outputs/` directory for referen
 - Rate-limit aware: built for Gemini free tier (15 RPM, 1.5k RPD)
 - Reproducible outputs: timestamped analysis files, charts, and metadata
 
+## Sample Output
+User Input: Which sponsors enroll the most racially diverse populations? 
+<img width="1312" height="2601" alt="image" src="https://github.com/user-attachments/assets/bbe8424d-4035-459c-9f8e-1056c9e6a564" />
+
 ## Setup
 
 ```bash
