@@ -1,0 +1,84 @@
+{
+  "analysis_focus": "Evaluate gender and racial disparities in opioid-related clinical trials by analyzing demographic composition, eligibility-to-enrollment gaps, and intersectional representation across different study phases.",
+  "key_variables": [
+    {
+      "name": "condition",
+      "field_path": "protocolSection.conditionsModule.conditions[]",
+      "extraction_logic": "Filter for trials where the condition array contains 'opioid'",
+      "type": "categorical",
+      "importance": "primary"
+    },
+    {
+      "name": "sex_demographics",
+      "field_path": "resultsSection.baselineCharacteristicsModule.measures",
+      "extraction_logic": "Search measures for title containing 'sex' or 'gender'; extract category titles and measurement values",
+      "type": "categorical",
+      "importance": "primary"
+    },
+    {
+      "name": "race_demographics",
+      "field_path": "resultsSection.baselineCharacteristicsModule.measures",
+      "extraction_logic": "Search measures for title containing 'race' or 'ethnicity'; extract category titles and measurement values",
+      "type": "categorical",
+      "importance": "primary"
+    },
+    {
+      "name": "eligibility_sex",
+      "field_path": "protocolSection.eligibilityModule.sex",
+      "extraction_logic": "Extract sex requirement (e.g., ALL, MALE, FEMALE)",
+      "type": "categorical",
+      "importance": "secondary"
+    },
+    {
+      "name": "study_phase",
+      "field_path": "protocolSection.designModule.phases[]",
+      "extraction_logic": "Extract clinical trial phase identifiers",
+      "type": "categorical",
+      "importance": "secondary"
+    }
+  ],
+  "sub_questions": [
+    "What is the gender distribution (male vs female) across all opioid-related trials?",
+    "Which racial and ethnic groups are most underrepresented in opioid research?",
+    "How does the representation of gender and race vary across different clinical trial phases (Phase I-IV)?",
+    "Is there a significant discrepancy between the sex specified in eligibility criteria and the actual sex enrolled?",
+    "Which specific intersectional demographic groups (e.g., Black females, Hispanic males) are most underserved in opioid trials?"
+  ],
+  "derived_metrics": [
+    {
+      "name": "Gender Representation Ratio",
+      "description": "The proportion of female vs male participants in a trial",
+      "formula_description": "(Count of specific sex / Total N) * 100"
+    },
+    {
+      "name": "Racial Composition Percentage",
+      "description": "The percentage of the total study population belonging to each racial/ethnic group",
+      "formula_description": "(Group Count / Total N) * 100"
+    },
+    {
+      "name": "Enrollment Gap Index",
+      "description": "The difference between the sex required by eligibility and the sex actually enrolled",
+      "formula_description": "Actual Sex Count - Eligibility Sex Requirement"
+    },
+    {
+      "name": "Intersectional Representation %",
+      "description": "The proportion of the total population belonging to a specific race-gender intersection",
+      "formula_description": "(Count of Intersection Group / Total N) * 100"
+    }
+  ],
+  "data_filters": [
+    {
+      "field": "protocolSection.conditionsModule.conditions[]",
+      "condition": "contains",
+      "value": "opioid",
+      "rationale": "Ensures the analysis is strictly limited to opioid-related clinical research."
+    }
+  ],
+  "entity_types": [
+    "Trial",
+    "DemographicGroup",
+    "Sponsor",
+    "Condition",
+    "Country"
+  ]
+}

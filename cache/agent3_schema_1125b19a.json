@@ -1,0 +1,115 @@
+{
+  "node_types": [
+    {
+      "type": "Sponsor",
+      "id_field": "name",
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The primary name of the clinical trial sponsor"
+        }
+      ]
+    },
+    {
+      "type": "Trial",
+      "id_field": "nctId",
+      "attributes": [
+        {
+          "name": "nctId",
+          "type": "string",
+          "description": "Unique ClinicalTrials.gov identifier"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "Official title of the clinical trial"
+        },
+        {
+          "name": "phases",
+          "type": "list",
+          "description": "List of study phases (e.g., ['PHASE1', 'PHASE2'])"
+        },
+        {
+          "name": "enrollment",
+          "type": "int",
+          "description": "Total planned or actual enrollment (N)"
+        },
+        {
+          "name": "has_results",
+          "type": "bool",
+          "description": "Indicates if results are available for the trial"
+        }
+      ]
+    },
+    {
+      "type": "DemographicGroup",
+      "id_field": "demographic_id",
+      "attributes": [
+        {
+          "name": "demographic_id",
+          "type": "string",
+          "description": "Composite key: nctId + category (e.g., 'NCT001_Black')"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "description": "The specific Race or Ethnicity category name"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "description": "Number of participants in this specific demographic group"
+        }
+      ]
+    }
+  ],
+  "edge_types": [
+    {
+      "type": "SPONSORS_TRIAL",
+      "source_node": "Sponsor",
+      "target_node": "Trial",
+      "description": "Relationship indicating a sponsor is responsible for conducting a trial",
+      "attributes": [
+        {
+          "name": "role",
+          "type": "string",
+          "description": "The role of the sponsor (e.g., leadSponsor)"
+        }
+      ]
+    },
+    {
+      "type": "TRIAL_HAS_DEMOGRAPHIC",
+      "source_node": "Trial",
+      "target_node": "DemographicGroup",
+      "description": "Relationship linking a trial to its specific demographic population counts",
+      "attributes": [
+        {
+          "name": "measure_title",
+          "type": "string",
+          "description": "The original title of the measure from baselineCharacteristicsModule"
+        }
+      ]
+    }
+  ],
+  "indexes": [
+    "nctId",
+    "name",
+    "category",
+    "demographic_id"
+  ],
+  "extraction_rules": {
+    "race_title_keywords": [
+      "race",
+      "ethnicity",
+      "ethnic"
+    ],
+    "sex_title_keywords": [
+      "sex",
+      "gender"
+    ],
+    "age_title_keywords": [
+      "age"
+    ]
+  }
+}

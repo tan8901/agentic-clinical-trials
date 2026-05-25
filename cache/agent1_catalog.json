@@ -1,0 +1,112 @@
+{
+  "total_records": 280,
+  "coverage_stats": {
+    "total": 280,
+    "has_results": 280,
+    "has_any_demographics": 280,
+    "has_sex_data": 280,
+    "has_race_data": 266,
+    "pct_with_demographics": 100.0,
+    "pct_with_sex": 100.0,
+    "pct_with_race": 95.0
+  },
+  "key_fields_map": {
+    "demographics": [
+      "resultsSection.baselineCharacteristicsModule.measures[].title",
+      "resultsSection.baselineCharacteristicsModule.measures[].classes[].categories[].title",
+      "resultsSection.baselineCharacteristicsModule.measures[].classes[].categories[].measurements[].value",
+      "protocolSection.eligibilityModule.sex",
+      "protocolSection.eligibilityModule.stdAges"
+    ],
+    "enrollment": [
+      "protocolSection.designModule.enrollmentInfo.count",
+      "resultsSection.baselineCharacteristicsModule.denoms[].counts[].value",
+      "resultsSection.participantFlowModule.periods[].milestones[].achievements[].numSubjects"
+    ],
+    "trial_info": [
+      "protocolSection.identificationModule.nctId",
+      "protocolSection.identificationModule.briefTitle",
+      "protocolSection.conditionsModule.conditions",
+      "protocolSection.designModule.phases",
+      "protocolSection.sponsorCollaboratorsModule.leadSponsor.name"
+    ],
+    "geography": [
+      "protocolSection.contactsLocationsModule.locations[].country",
+      "protocolSection.contactsLocationsModule.locations[].state",
+      "protocolSection.contactsLocationsModule.locations[].geoPoint"
+    ],
+    "outcomes": [
+      "protocolSection.outcomesModule.primaryOutcomes[].measure",
+      "resultsSection.outcomeMeasuresModule.outcomeMeasures[].title"
+    ],
+    "safety": [
+      "resultsSection.adverseEventsModule.eventGroups[].deathsNumAffected",
+      "resultsSection.adverseEventsModule.eventGroups[].seriousNumAffected"
+    ],
+    "conditions_mesh": [
+      "derivedSection.conditionBrowseModule.meshes[].term"
+    ]
+  },
+  "schema_description": "\nClinical trials dataset (ctg-studies.json) \u2014 280 records, each with:\n\nPROTOCOL SECTION (100% records):\n  identificationModule: nctId, briefTitle, officialTitle, acronym\n  statusModule: overallStatus, startDate, completionDate, studyFirstSubmitDate\n  sponsorCollaboratorsModule: leadSponsor.name, leadSponsor.class, collaborators[]\n  conditionsModule: conditions[], keywords[]\n  designModule: studyType, phases[], enrollmentInfo.count, designInfo.allocation/interventionModel/masking\n  eligibilityModule: sex (ALL/MALE/FEMALE), stdAges[], healthyVolunteers\n  contactsLocationsModule: locations[].{facility, city, state, country, geoPoint.lat/lon}\n  outcomesModule: primaryOutcomes[].{measure, timeFrame}, secondaryOutcomes[]\n  armsInterventionsModule: interventions[].{type, name}\n\nRESULTS SECTION (100% records have key, ~65-70% have real demographic data):\n  participantFlowModule: periods[].milestones[].achievements[].numSubjects\n  baselineCharacteristicsModule:\n    groups[].{id, title}\n    denoms[].counts[].value  \u2190 total N per arm\n    measures[].{title, paramType, classes[].categories[].{title, measurements[].value}}\n    \u2190 demographic measures include sex, race/ethnicity, age (detected by title keywords)\n  outcomeMeasuresModule: outcomeMeasures[].{type, title, groups, classes}\n  adverseEventsModule: eventGroups[].{deathsNumAffected, seriousNumAffected, otherNumAffected}\n\nDERIVED SECTION (100% records):\n  conditionBrowseModule: meshes[].{id, term}  \u2190 standardized condition terms\n",
+  "available_analyses": [
+    {
+      "name": "Gender Distribution in Opioid Trials",
+      "description": "Quantify the proportion of male vs female participants in trials where 'opioid' is a listed condition.",
+      "required_fields": [
+        "conditionsModule.conditions",
+        "baselineCharacteristicsModule.measures"
+      ],
+      "feasibility": "high"
+    },
+    {
+      "name": "Racial and Ethnic Composition Analysis",
+      "description": "Analyze the breakdown of racial and ethnic groups within opioid-related clinical studies to identify underrepresented populations.",
+      "required_fields": [
+        "conditionsModule.conditions",
+        "baselineCharacteristicsModule.measures"
+      ],
+      "feasibility": "high"
+    },
+    {
+      "name": "Demographic Imbalance by Study Phase",
+      "description": "Compare gender and racial representation across different clinical trial phases (e.g., Phase I vs Phase III) for opioid studies.",
+      "required_fields": [
+        "conditionsModule.conditions",
+        "designModule.phases",
+        "baselineCharacteristicsModule.measures"
+      ],
+      "feasibility": "medium"
+    },
+    {
+      "name": "Eligibility vs. Actual Demographic Enrollment",
+      "description": "Compare the sex specified in eligibility criteria against the actual sex reported in baseline characteristics to identify enrollment gaps.",
+      "required_fields": [
+        "conditionsModule.conditions",
+        "eligibilityModule.sex",
+        "baselineCharacteristicsModule.measures"
+      ],
+      "feasibility": "high"
+    },
+    {
+      "name": "Intersectionality of Race and Gender in Opioid Trials",
+      "description": "Examine the combined distribution of race and gender to identify specific demographic intersections that are underserved in opioid research.",
+      "required_fields": [
+        "conditionsModule.conditions",
+        "baselineCharacteristicsModule.measures"
+      ],
+      "feasibility": "medium"
+    }
+  ],
+  "feasibility_notes": [
+    "Demographic data (sex, race, age) is stored within the 'measures' array of 'baselineCharacteristicsModule', requiring keyword-based extraction (e.g., searching for 'sex' or 'race' in titles).",
+    "The dataset has excellent coverage for sex (100%) and high coverage for race (95%).",
+    "Filtering for 'opioid' trials requires string matching within the 'conditionsModule.conditions' array."
+  ],
+  "relevant_fields_for_user_prompt": [
+    "conditionsModule.conditions",
+    "baselineCharacteristicsModule.measures",
+    "eligibilityModule.sex",
+    "designModule.phases",
+    "designModule.studyType"
+  ]
+}

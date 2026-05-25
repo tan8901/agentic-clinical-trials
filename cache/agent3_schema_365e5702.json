@@ -1,0 +1,169 @@
+{
+  "node_types": [
+    {
+      "type": "Trial",
+      "id_field": "nctId",
+      "attributes": [
+        {
+          "name": "title",
+          "type": "string",
+          "description": "Full title of the clinical trial"
+        },
+        {
+          "name": "phases",
+          "type": "list",
+          "description": "List of study phases (e.g., Phase 1, Phase 2)"
+        },
+        {
+          "name": "enrollment",
+          "type": "int",
+          "description": "Total number of participants enrolled"
+        },
+        {
+          "name": "sex_eligibility",
+          "type": "list",
+          "description": "List of sexes eligible for the trial"
+        },
+        {
+          "name": "has_results",
+          "type": "bool",
+          "description": "Indicates if results are available"
+        },
+        {
+          "name": "study_phase_primary",
+          "type": "string",
+          "description": "The primary phase of the study for categorical analysis"
+        }
+      ]
+    },
+    {
+      "type": "DemographicGroup",
+      "id_field": "group_id",
+      "attributes": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The specific demographic value (e.g., 'Black', 'Female', 'Asian Female')"
+        },
+        {
+          "name": "demographic_type",
+          "type": "string",
+          "description": "Category of demographic: 'race', 'sex', 'age', or 'intersectional'"
+        },
+        {
+          "name": "is_intersectional",
+          "type": "bool",
+          "description": "True if the group represents an intersection of multiple categories"
+        }
+      ]
+    },
+    {
+      "type": "Sponsor",
+      "id_field": "sponsor_name",
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Legal name of the lead sponsor"
+        }
+      ]
+    },
+    {
+      "type": "Condition",
+      "id_field": "condition_name",
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The medical condition being studied"
+        }
+      ]
+    },
+    {
+      "type": "Country",
+      "id_field": "country_name",
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The country where the trial location is situated"
+        }
+      ]
+    }
+  ],
+  "edge_types": [
+    {
+      "type": "SPONSORED_BY",
+      "source_node": "Trial",
+      "target_node": "Sponsor",
+      "description": "The relationship between a trial and its lead sponsor",
+      "attributes": [
+        "is_lead_sponsor"
+      ]
+    },
+    {
+      "type": "TREATS",
+      "source_node": "Trial",
+      "target_node": "Condition",
+      "description": "The condition the trial is designed to investigate",
+      "attributes": []
+    },
+    {
+      "type": "CONDUCTED_IN",
+      "source_node": "Trial",
+      "target_node": "Country",
+      "description": "The geographic location of the trial",
+      "attributes": []
+    },
+    {
+      "type": "ELIGIBILITY_CRITERION",
+      "source_node": "Trial",
+      "target_node": "DemographicGroup",
+      "description": "Defines which demographic groups are eligible to participate in the trial",
+      "attributes": [
+        "is_required"
+      ]
+    },
+    {
+      "type": "ENROLLMENT_COMPOSITION",
+      "source_node": "Trial",
+      "target_node": "DemographicGroup",
+      "description": "Defines the actual demographic makeup of the enrolled participants",
+      "attributes": [
+        "participant_count",
+        "percentage_of_total"
+      ]
+    },
+    {
+      "type": "INTERSECTS_WITH",
+      "source_node": "DemographicGroup",
+      "target_node": "DemographicGroup",
+      "description": "Maps the relationship between single-axis demographics and intersectional groups",
+      "attributes": [
+        "intersection_type"
+      ]
+    }
+  ],
+  "indexes": [
+    "nctId",
+    "group_id",
+    "sponsor_name",
+    "condition_name",
+    "country_name"
+  ],
+  "extraction_rules": {
+    "race_title_keywords": [
+      "race",
+      "ethnicity",
+      "ethnic"
+    ],
+    "sex_title_keywords": [
+      "sex",
+      "gender"
+    ],
+    "age_title_keywords": [
+      "age"
+    ],
+    "demographic_parsing_logic": "Extract demographic values from baselineCharacteristicsModule.measures where title matches keywords; map to DemographicGroup nodes."
+  }
+}

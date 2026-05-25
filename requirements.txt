@@ -1,0 +1,7 @@
+google-genai>=0.8.0
+networkx>=3.2
+matplotlib>=3.8
+pandas>=2.1
+numpy>=1.26
+rich>=13.7
+tenacity>=8.2

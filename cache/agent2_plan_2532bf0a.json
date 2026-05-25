@@ -1,0 +1,82 @@
+{
+  "analysis_focus": "Identify and rank clinical trial sponsors based on the racial and ethnic diversity of their enrolled participant populations using diversity indices and representation metrics.",
+  "key_variables": [
+    {
+      "name": "Sponsor Name",
+      "field_path": "protocolSection.sponsorCollaboratorsModule.leadSponsor.name",
+      "extraction_logic": "Extract the name of the lead sponsor for each trial.",
+      "type": "categorical",
+      "importance": "primary"
+    },
+    {
+      "name": "Race/Ethnicity Category",
+      "field_path": "resultsSection.baselineCharacteristicsModule.measures[].classes[].categories[].title",
+      "extraction_logic": "Search baseline measures where title contains 'race' or 'ethnicity', then extract category titles.",
+      "type": "categorical",
+      "importance": "primary"
+    },
+    {
+      "name": "Race/Ethnicity Count",
+      "field_path": "resultsSection.baselineCharacteristicsModule.measures[].classes[].categories[].measurements[].value",
+      "extraction_logic": "Extract the numerical value associated with each racial/ethnic category measurement.",
+      "type": "numeric",
+      "importance": "primary"
+    },
+    {
+      "name": "Total Enrollment (N)",
+      "field_path": "resultsSection.baselineCharacteristicsModule.denoms[].counts[].value",
+      "extraction_logic": "Extract the total number of participants used as the denominator for demographic measures.",
+      "type": "numeric",
+      "importance": "primary"
+    },
+    {
+      "name": "Study Phase",
+      "field_path": "protocolSection.designModule.phases[]",
+      "extraction_logic": "Extract the clinical trial phase (e.g., Phase 1, Phase 2, Phase 3).",
+      "type": "categorical",
+      "importance": "secondary"
+    }
+  ],
+  "sub_questions": [
+    "Which sponsors have the highest Shannon Diversity Index across their entire trial portfolio?",
+    "How does the racial diversity of sponsor-led trials compare to the industry average?",
+    "Do certain sponsors show higher racial diversity in later-stage trials (Phase III) compared to early-stage trials?",
+    "Which sponsors have the highest percentage of enrollment from underrepresented racial/ethnic groups?"
+  ],
+  "derived_metrics": [
+    {
+      "name": "Shannon Diversity Index (H')",
+      "description": "Measures the evenness and richness of racial/ethnic distribution within a sponsor's total participant pool.",
+      "formula_description": "Sum of (-p_i * ln(p_i)) for all racial categories i, where p_i is the proportion of participants in category i."
+    },
+    {
+      "name": "Minority Representation Ratio",
+      "description": "The proportion of the total participant population belonging to non-majority racial/ethnic groups.",
+      "formula_description": "(Sum of counts for all non-majority racial categories) / (Total N)"
+    },
+    {
+      "name": "Sponsor Diversity Score",
+      "description": "An aggregated score representing a sponsor's consistent performance in enrolling diverse populations.",
+      "formula_description": "Weighted average of the Shannon Diversity Index across all trials associated with the sponsor, weighted by trial N."
+    }
+  ],
+  "data_filters": [
+    {
+      "field": "resultsSection.baselineCharacteristicsModule.measures[].title",
+      "condition": "contains",
+      "value": "race|ethnicity",
+      "rationale": "To isolate racial and ethnic demographic data from other baseline characteristics like age or gender."
+    },
+    {
+      "field": "resultsSection.baselineCharacteristicsModule.denoms[].counts[].value",
+      "condition": "greater_than",
+      "value": "0",
+      "rationale": "To ensure valid calculations and avoid division by zero errors."
+    }
+  ],
+  "entity_types": [
+    "Sponsor",
+    "Trial",
+    "DemographicGroup"
+  ]
+}
